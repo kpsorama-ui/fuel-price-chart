@@ -1,0 +1,103 @@
+import { useState, useEffect } from "react";
+
+const data = [
+  { country: "Maldives", pct: 22, flag: "🇲🇻" },
+  { country: "Pakistan", pct: 20, flag: "🇵🇰" },
+  { country: "Australia", pct: 15, flag: "🇦🇺" },
+  { country: "Sri Lanka", pct: 15, flag: "🇱🇰" },
+  { country: "USA", pct: 14, flag: "🇺🇸" },
+  { country: "South Korea", pct: 10, flag: "🇰🇷" },
+  { country: "China", pct: 10, flag: "🇨🇳" },
+  { country: "Britain", pct: 6, flag: "🇬🇧" },
+  { country: "India", pct: 0, flag: "🇮🇳", highlight: true },
+];
+
+export default function FuelPriceChart() {
+  const [animated, setAnimated] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setAnimated(true), 300);
+    return () => clearTimeout(t);
+  }, []);
+
+  const maxPct = 22;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-slate-800 to-gray-900 flex flex-col items-center py-10 px-4">
+      {/* Header */}
+      <div className="text-center mb-8 max-w-xl">
+        <span className="inline-block bg-yellow-400 text-gray-900 text-xs font-bold tracking-widest uppercase px-4 py-1 rounded-full mb-4">
+          ⛽ War Impact · Fuel Prices
+        </span>
+        <h1 className="text-white text-2xl font-bold leading-snug mb-2">
+          Petrol & Diesel Price Hike<br />
+          <span className="text-yellow-400">Across Nations Due to War</span>
+        </h1>
+        <p className="text-slate-400 text-sm">Percentage increase in fuel prices worldwide</p>
+      </div>
+
+      {/* Card */}
+      <div className="w-full max-w-lg bg-white bg-opacity-5 border border-white border-opacity-10 rounded-2xl p-6 shadow-2xl backdrop-blur-md">
+        {data.map((item, i) => {
+          const barWidth = item.pct === 0 ? 100 : (item.pct / maxPct) * 100;
+          const isIndia = item.highlight;
+
+          const barColor = isIndia
+            ? "bg-gradient-to-r from-green-400 to-emerald-300"
+            : item.pct > 18
+            ? "bg-gradient-to-r from-orange-400 to-red-500"
+            : item.pct > 12
+            ? "bg-gradient-to-r from-yellow-400 to-orange-400"
+            : "bg-gradient-to-r from-sky-400 to-blue-400";
+
+          return (
+            <div
+              key={item.country}
+              className={`mb-4 last:mb-0 transition-all duration-500`}
+              style={{
+                opacity: animated ? 1 : 0,
+                transform: animated ? "translateX(0)" : "translateX(-16px)",
+                transitionDelay: `${i * 60}ms`,
+              }}
+            >
+              <div className="flex items-center gap-3">
+                <span className="text-xl w-7 text-center">{item.flag}</span>
+                <div className="flex-1">
+                  <div className="flex justify-between mb-1">
+                    <span className={`font-semibold text-sm ${isIndia ? "text-yellow-300 text-base font-bold" : "text-slate-200"}`}>
+                      {item.country} {isIndia && "🎉"}
+                    </span>
+                    <span className={`font-bold text-sm ${isIndia ? "text-emerald-400 text-base" : item.pct > 15 ? "text-red-400" : "text-yellow-300"}`}>
+                      {isIndia ? "0% ✓" : `+${item.pct}%`}
+                    </span>
+                  </div>
+                  <div className="h-2 bg-white bg-opacity-10 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${barColor} transition-all duration-1000`}
+                      style={{
+                        width: animated ? `${barWidth}%` : "0%",
+                        transitionDelay: `${i * 60}ms`,
+                        boxShadow: isIndia ? "0 0 8px rgba(52,211,153,0.6)" : undefined,
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Footer note */}
+      <div className="mt-6 max-w-lg w-full bg-yellow-400 bg-opacity-10 border border-yellow-400 border-opacity-20 rounded-xl px-5 py-4 text-center">
+        <p className="text-yellow-200 text-sm italic leading-relaxed">
+          "While the whole world faced fuel price shocks due to war, India maintained stable prices."
+        </p>
+      </div>
+
+      <p className="text-slate-600 text-xs mt-5">
+        Source: PostCard News (WhatsApp forward) · Verify independently
+      </p>
+    </div>
+  );
+}
